@@ -68,123 +68,55 @@ The load test script:
 
 ---
 
-## 4. Example Run
+### Client making 100 requests
+- With multithreaded server:
 
-### Start the server (normal mode)
-```bash
-python3 server_mt.py 8000 site --workers 8
-````
+<img src="images/Multithread20Req.png" width="500" />
 
-Output example:
 
-```
-Serving /path/to/site on port 8000 workers= 8 naive_counter= False
-```
+- With singlethreaded server:
 
----
+<img src="images/SinglethreadServer.png" width="500" />
 
-### Start the server (race condition mode)
+### Hit counter
+#### In naive way:
 
-```bash
-python3 server_mt.py 8000 site --workers 8 --naive-counter
-```
+Initial state:
 
-In this mode, request counters might be **inaccurate** when multiple clients access the same file simultaneously.
+<img src="images/initial.png" width="500" />
 
----
+run test to make 10 requests:
 
-### Run the client
+<img src="images/10req.png" width="500" />
 
-```bash
-python3 client.py localhost 8000 /sample.pdf ./downloads
-```
+Get the result, Counter shows 3, even though 10 requests were made:
 
-Output example:
+<img src="images/resultForNaive.png" width="500" />
 
-```
-Status: HTTP/1.1 200 OK
-Saved to ./downloads/sample.pdf
-```
+#### With thread locks:
 
----
+Initial state:
 
-### Run load testing
+<img src="images/initial.png" width="500" />
 
-```bash
-python3 load_test.py localhost 8000 /sample.pdf 10 1
-```
+run test to make 10 requests:
 
-Output example:
+<img src="images/10reqReal.png" width="500" />
 
-```
-Completed 10 requests in 1.243s, success=10
-```
+Now the counter shouws 10:
 
----
+ <img src="images/result.png" width="500" />
 
-## 5. Rate Limiting Test
+### Rate limiter
 
-If one client exceeds the allowed number of requests (e.g., more than 5 per second):
+Initial state:
 
-```
-HTTP/1.1 429 Too Many Requests
-```
+<img src="images/initial.png" width="500" />
 
-Other clients sending fewer requests will continue receiving valid responses normally.
+run test to make 10 requests:
 
----
+<img src="images/10reqReal.png" width="500" />
 
-## 6. Running in Docker
+Counter shows 5, because only 5 requests were processed and the others were dropped:
 
-Build and run:
-
-```bash
-docker-compose up --build
-```
-
-After build:
-
-* Server starts on port `8000`.
-* Accessible at [http://localhost:8000](http://localhost:8000)
-
----
-
-## 7. Demonstration Screenshots
-
-<img src="images/normal_mode.png" width="550" />
-
-<img src="images/load_test_normal_mode.png" width="400" />
-
----
-
-### 7.2 Race Condition Demonstration
-
-<img src="images/naive_server.png" width="500" />
-
-<img src="images/load_test_naive_counter.png" width="400" />
-
----
-
-### 7.4 Directory Listing with Counters
-
-<img src="images/main.png" width="250" />
-
----
-
-### 7.5 Client Output
-
-<img src="images/client.png" width="400" />
-
----
-
-## 8. Conclusion
-
-During this laboratory work, I have:
-
-* Implemented a **multithreaded HTTP server** using Python’s `ThreadPoolExecutor`.
-* Demonstrated a **race condition** in shared data and fixed it with synchronization.
-* Added a **rate limiter** to control client request frequency.
-* Compared the performance of naive and synchronized implementations.
-* Verified functionality using a custom **HTTP client** and **load testing script**.
-* Containerized the solution with **Docker** for easier deployment.
----
+ <img src="images/FinallRateLim.png" width="500" />

@@ -40,6 +40,7 @@ if __name__ == '__main__':
             t = threading.Thread(target=make_request, args=(host, port, path, results, idx))
             threads.append(t)
             idx += 1
+            time.sleep(0.1)
     for t in threads: t.start()
     for t in threads: t.join()
     elapsed = time.time() - start
